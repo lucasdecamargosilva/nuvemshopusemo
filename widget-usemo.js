@@ -1169,12 +1169,12 @@ setInterval(function(){var el=document.getElementById('q-step-error');if(!el)ret
                 imp('box-shadow', 'none');
                 // Ateliê: provador colado no Comprar, 6px de respiro (pedido do Lucas 16/11) — compensa a margem do tema
                 const mb = parseFloat(cs.marginBottom) || 0;
-                imp('margin', (6 - mb) + 'px 0 14px');
-                // Interlagos (15/12/2026): o tema Ipanema tem espaço próprio entre os itens; mede a distância real e deixa 6px
+                imp('margin', (8 - mb) + 'px 0 0');
+                // mede a distância real até o Comprar e deixa 8px, o mesmo espaço que o tema usa até o botão do WhatsApp
                 if (btn.isConnected && buy.offsetParent) {
                     imp('transition', 'none');
-                    const sobra = btn.getBoundingClientRect().top - buy.getBoundingClientRect().bottom - 6;
-                    if (Math.abs(sobra) > 0.5 && Math.abs(sobra) < 60) imp('margin', (6 - mb - sobra) + 'px 0 14px');
+                    const sobra = btn.getBoundingClientRect().top - buy.getBoundingClientRect().bottom - 8;
+                    if (Math.abs(sobra) > 0.5 && Math.abs(sobra) < 60) imp('margin', (8 - mb - sobra) + 'px 0 0');
                 }
                 imp('opacity', '1');
                 btn.querySelectorAll('svg, i, img').forEach(el => { el.style.color = 'inherit'; el.style.fill = 'currentColor'; });
@@ -1183,7 +1183,12 @@ setInterval(function(){var el=document.getElementById('q-step-error');if(!el)ret
         function plPoeAbaixoDoComprar() {
             const buy = (document.querySelector('#single-product .js-prod-submit-form') || document.querySelector('.js-prod-submit-form'));
             if (!buy || !buy.parentNode) return false;
-            if (!inlineBtn.isConnected) buy.parentNode.insertBefore(inlineBtn, buy.nextSibling);
+            if (!inlineBtn.isConnected) {
+                // Usemô: o Comprar divide a linha com a quantidade; o provador vai em linha inteira, acima do WhatsApp
+                const col = buy.parentNode.matches('[class*="col-"]') ? buy.parentNode : null;
+                if (col) { const l = document.createElement('div'); l.className = 'col-12'; l.appendChild(inlineBtn); col.parentNode.insertBefore(l, col.nextSibling); }
+                else buy.parentNode.insertBefore(inlineBtn, buy.nextSibling);
+            }
             plCopiaVisualComprar(inlineBtn, buy);
             if (!window.__plAlkResize) { window.__plAlkResize = 1; window.addEventListener('resize', () => plCopiaVisualComprar(inlineBtn, buy)); }
             return true;
