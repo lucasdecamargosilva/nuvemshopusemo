@@ -2103,6 +2103,34 @@ setInterval(function(){var el=document.getElementById('q-step-error');if(!el)ret
                         }
                     } catch (_plE) {}
                     // ─────────────────────────────────────────────────────────────────────────────
+                    // Usemô clip-on (15/12/2026, Lucas): as fotos da loja mostram o clip solar junto da armação ou já no rosto. Para o
+                    // óculos sair sempre de lente transparente vão só 2 recortes da armação, sem o clip (frente e diagonal), por cor.
+                    try {
+                        var _semAc = function (x) { return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); };
+                        var _nCl = _semAc(prodName);
+                        if (/clip/.test(_nCl)) {
+                            var _pCl = document.querySelector('#single-product'), _vCl = '';
+                            try {
+                                var _idCl = (_pCl.querySelector('#shipping-variant-id, [name="variant_id"]') || {}).value || new URLSearchParams(location.search).get('variant');
+                                var _lCl = JSON.parse(_pCl.getAttribute('data-variants') || '[]');
+                                var _sCl = _pCl.querySelector('.js-btn-variation.selected, .js-insta-variant.selected'), _selCl = _pCl.querySelector('select.js-variation-option');
+                                _vCl = (_sCl && (_sCl.getAttribute('data-option') || _sCl.title)) || (_selCl && _selCl.value) || ((_lCl.filter(function (v) { return String(v.id) === String(_idCl); })[0] || _lCl[0] || {}).option0) || '';
+                            } catch (e) {}
+                            _vCl = _semAc(_vCl);
+                            var _mCl = /^adriana/.test(_nCl) ? (/pret/.test(_vCl) ? 'adriana-preta' : 'adriana-tartaruga')
+                                : /^mirtes/.test(_nCl) ? (/rose/.test(_vCl) ? 'mirtes-rose' : 'mirtes-tartaruga')
+                                : (_nCl.match(/^(carla|marina|elize|cidinha|ana flavia)/) || [])[1];
+                            if (_mCl) {
+                                var _bCl = 'https://lucasdecamargosilva.github.io/nuvemshopusemo/ref/' + _mCl.replace(' ', '');
+                                allProdImgs = [_bCl + '_0.jpg', _bCl + '_1.jpg'];
+                                fd.delete('variant_ref_index'); fd.append('ref_fixa', '1');
+                                console.log('[PL Usemô] clip-on: recortes da armação sem o clip', _mCl);
+                            } else if (/^samantha/.test(_nCl)) {
+                                // a Samantha só tem foto com o clip encaixado: a prova sai como nas fotos, com a lente solar
+                                fd.set('product_name', prodName + ' — Com clip-on (lente solar)');
+                            }
+                        }
+                    } catch (e) {}
                     let _primaryDone = false, _slot = 1;
                     for (let _pi = 0; _pi < allProdImgs.length; _pi++) {
                         try {
